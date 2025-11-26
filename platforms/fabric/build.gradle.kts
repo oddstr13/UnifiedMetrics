@@ -19,12 +19,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("fabric-loom")
-}
-
-val transitiveInclude: Configuration by configurations.creating {
-    exclude(group = "com.mojang")
-    exclude(group = "org.jetbrains.kotlin")
-    exclude(group = "org.jetbrains.kotlinx")
+    id("com.github.johnrengelman.shadow")
 }
 
 dependencies {
@@ -37,17 +32,6 @@ dependencies {
     modImplementation("net.fabricmc:fabric-language-kotlin:1.13.2+kotlin.2.1.20")
 
     api(project(":unifiedmetrics-core"))
-
-    transitiveInclude(project(":unifiedmetrics-core"))
-
-    transitiveInclude.incoming.artifacts.forEach {
-        val dependency: Any = when (val component = it.id.componentIdentifier) {
-            is ProjectComponentIdentifier -> project(component.projectPath)
-            else -> component.toString()
-        }
-
-        include(dependency)
-    }
 }
 
 loom {
@@ -60,6 +44,15 @@ loom {
 }
 
 tasks {
+    shadowJar {
+        archiveClassifier.set("")
+        relocate("retrofit2", "dev.cubxity.plugins.metrics.libs.retrofit2")
+        relocate("com.charleskorn", "dev.cubxity.plugins.metrics.libs.com.charleskorn")
+        relocate("com.influxdb", "dev.cubxity.plugins.metrics.libs.com.influxdb")
+        relocate("okhttp", "dev.cubxity.plugins.metrics.libs.okhttp")
+        relocate("okio", "dev.cubxity.plugins.metrics.libs.okio")
+        relocate("io.prometheus", "dev.cubxity.plugins.metrics.libs.io.prometheus")
+    }
     compileKotlin {
         compilerOptions.jvmTarget.set(JvmTarget.JVM_16)
     }
